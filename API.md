@@ -124,6 +124,8 @@ Note that for `number_ordered` and `number_needed`, values may not be supplied: 
 
 #### Example Output
 
+The example output below lists two items for the country specified (`NL`): bandages and tactical glasses.
+
 ```json
 {
   "items": [
