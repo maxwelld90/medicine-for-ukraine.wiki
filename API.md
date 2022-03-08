@@ -16,11 +16,11 @@ Returns a list of **language codes** that have been defined in the spreadsheet t
 #### Example Usage
 
 ```bash
-$ curl
+$ curl https://url-to-api-server/languages/
 ```
 
 ```json
-{}
+{"language_codes":["EN","UA","ES","PL","FR","NL","CZ","RO"]}
 ```
 
 ### `/countries/`
