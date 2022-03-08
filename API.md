@@ -71,6 +71,18 @@ The following JSON response is returned if everything works as expected. In the 
 | **Parameters**        | `country_code` |
 | **Return Codes**      | `200`          |
 
-### `/items/<str:df_str>/<str:country_code>`
+### `/items/<str:df_str>/<str:country_code>/`
+
+| **Property**          | **Value**                |
+|-----------------------|--------------------------|
+| **Supported Methods** | `GET`                    |
+| **Parameters**        | `df_str`, `country_code` |
+| **Return Codes**      | `200`                    |
 
 ### `/links/<str:df_str>/<str:country_code>/<int:item_index>/`
+
+| **Property**          | **Value**                              |
+|-----------------------|----------------------------------------|
+| **Supported Methods** | `GET`                                  |
+| **Parameters**        | `df_str`, `country_code`, `item_index` |
+| **Return Codes**      | `200`                                  |
