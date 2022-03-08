@@ -6,6 +6,8 @@ This page details the various commands you can use with the *Medicine for Ukrain
 
 ### `/languages/`
 
+| **Supported Methods** | `GET` |
+
 ### `/countries/`
 
 ### `/countries/address/<str:country_code>/`
