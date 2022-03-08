@@ -2,12 +2,14 @@
 
 This page details the various commands you can use with the *Medicine for Ukraine API*.
 
-## `/languages/`
+## API Calls
 
-## `/countries/`
+### `/languages/`
 
-## `/countries/address/<str:country_code>/`
+### `/countries/`
 
-## `/items/<str:df_str>/<str:country_code>`
+### `/countries/address/<str:country_code>/`
 
-## `/links/<str:df_str>/<str:country_code>/<int:item_index>/`
+### `/items/<str:df_str>/<str:country_code>`
+
+### `/links/<str:df_str>/<str:country_code>/<int:item_index>/`
