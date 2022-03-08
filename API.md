@@ -106,7 +106,21 @@ Requires the user to specify what sheet to use (`df_str`) and the country for wh
 
 A JSON object, consisting of a series of objects comprised of:
 
-- **`address_lines`**, a multi-line string (with linebreaks denoted by `\r\n`) representing a mailable address.
+- **`df_str`**, a duplicate of the sheet type used;
+- **`count`**, representing the number of items returned; and
+- **`items`**, a JSON array representing the unique items.
+
+Note that the length of the `items` array equals the value specified by `count`.
+
+Each item object in the `items` array consists of:
+
+- **`row_number`**, the (semi-)unique identifier for the item as taken from the spreadsheet;
+- **`item_names_by_language`**, a further JSON object with different language translations for the item (see `/languages/`);
+- **`is_high_priority`**, a boolean indicating whether the item has been marked as high priority or not in the spreadsheet;
+- **`number_ordered`**, an integer representing the number that have been ordered, as marked in the spreadsheet; and
+- **`number_needed`**, an string or integer representing the value from the `Required` field in the spreadsheet.
+
+Note that for `number_ordered` and `number_needed`, values may not be supplied: if this is the case, the item's value for one or both of these fields will be `null`. `is_high_priority` is determined by the value of the `Priority` field; if `High`, this is `true`. Some language translations may be unavailable, too. If a language translation is unavailable, `null` is returned.
 
 #### Example Output
 
@@ -117,12 +131,12 @@ A JSON object, consisting of a series of objects comprised of:
       "row_number": 5,
       "item_names_by_language": {
         "EN": "bandage israelienne",
-        "UA,RU": "Ізраїльські бандажі 4\", 6\", 12\"",
+        "UA": "Ізраїльські бандажі 4\", 6\", 12\"",
         "ES": "Vendaje de emergencia israeli",
         "PL": "Israeli Battle Bandages",
         "FR": "bandage israelienne",
         "NL": "Israëlische verband",
-        "CZE": "Izraelský tlakový obvaz",
+        "CZ": "Izraelský tlakový obvaz",
         "RO": ""
       },
       "is_high_priority": false,
@@ -133,12 +147,12 @@ A JSON object, consisting of a series of objects comprised of:
       "row_number": 29,
       "item_names_by_language": {
         "EN": "tactical glasses",
-        "UA,RU": "Окуляри тактичні",
+        "UA": "Окуляри тактичні",
         "ES": " lentes táctico ",
         "PL": "okulary taktyczne",
         "FR": "Lunettes tactiques",
         "NL": "",
-        "CZE": "taktické brýle",
+        "CZ": "taktické brýle",
         "RO": ""
       },
       "is_high_priority": false,
