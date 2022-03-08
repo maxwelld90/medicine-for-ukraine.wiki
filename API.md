@@ -174,3 +174,46 @@ The example output below lists two items for the country specified (`NL`): banda
 | **Supported Methods** | `GET`                                  |
 | **Parameters**        | `df_str`, `country_code`, `item_index` |
 | **Return Codes**      | `200`                                  |
+
+Returns a series of *links* to online retailers, for a particular *item* (`item_index`). You must specify the country code (`country_code`) and source sheet (`df_str`).
+
+#### Response Structure
+
+A JSON object, consisting of a series of objects comprised of:
+
+- **`df_str`**, a copy of the sheet identifier that was specified;
+- **`country_code`**, a copy of the country code that was specified;
+- **`count`**, the number of links returned; and
+- **`links`**, a JSON array of link objects.
+
+Each link object in the `links` array consists of the following.
+
+- **`url`**, the URL to the online retailer's website showing the item in question;
+- **`price`**, the manually curated price (in **EUR** for consistency) of the item; and
+- **`last_checked`**, the date and time (in ISO format) of when the price was last checked.
+
+Note that not all URLs will have had prices applied to them; `null` will be the value for `price` and `last_checked` if this is true. These values are provided so end users can gauge how much an item will cost from a given retailer without having to examine the link themselves.
+
+#### Example Output
+
+The example output below lists two links for gauze from Polish online shops. One item has been price checked; the other has not.
+
+```json
+{
+  "links": [
+    {
+      "url": "https://www.paramedyk24.pl/opatrunek-celox-gauze.html",
+      "price": 47.69,
+      "last_checked": "2022-03-07T22:49:48Z"
+    },
+    {
+      "url": "https://aedmax24.pl/pl/p/Opatrunek-hemostatyczny-Celox-Gauze-Z-Fold/345",
+      "price": null,
+      "last_checked": null
+    }
+  ],
+  "df_str": "meds",
+  "country_code": "PL",
+  "count": 2
+}
+```
