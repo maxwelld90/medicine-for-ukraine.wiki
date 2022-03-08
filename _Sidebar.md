@@ -1,6 +1,4 @@
-# Medicine for Ukraine 💊 🇺🇦
-
-**[[✨First Run Guide✨|First-Run-Guide]]**
+# Medicine for Ukraine 🇺🇦
 
 [[API Documentation|api]]  
-[[User Flow|flow]]  
+[[User Flow|flow]]
