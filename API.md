@@ -7,9 +7,11 @@ The API provides you with access to the underlying data sources (e.g., spreadshe
 
 ### `/languages/`
 
-| **Supported Methods** | `GET` |
-| **Parameters**        | N/A   |
-| **Return Codes**      | `200` |
+| **Property**          | **Value** |
+|-----------------------|-----------|
+| **Supported Methods** | `GET`     |
+| **Parameters**        | N/A       |
+| **Return Codes**      | `200`     |
 
 
 Returns a list of **language codes** that have been defined in the spreadsheet that can be used in the Medicine for Ukraine interface.
@@ -24,11 +26,11 @@ The following JSON response is returned if everything works as expected. In the 
 
 ### `/countries/`
 
-| **Supported Methods** | `GET` |
-|-----------------------|-------|
-| **Parameters**        | N/A   |
-|-----------------------|-------|
-| **Return Codes**      | `200` |
+| **Property**          | **Value** |
+|-----------------------|-----------|
+| **Supported Methods** | `GET`     |
+| **Parameters**        | N/A       |
+| **Return Codes**      | `200`     |
 
 Returns a list of **country information** for which we have at least one online shop link that delivers to the given country.
 
@@ -63,10 +65,10 @@ The following JSON response is returned if everything works as expected. In the 
 
 ### `/countries/address/<str:country_code>/`
 
+| **Property**          | **Value**      |
+|-----------------------|----------------|
 | **Supported Methods** | `GET`          |
-|-----------------------|----------------|
 | **Parameters**        | `country_code` |
-|-----------------------|----------------|
 | **Return Codes**      | `200`          |
 
 ### `/items/<str:df_str>/<str:country_code>`
