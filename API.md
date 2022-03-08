@@ -1,6 +1,7 @@
 # API Documentation <a href="https://medicineforukraine.org"><img align="right" width="160" src="./.img/logo.svg" /></a>
 
 This page details the various commands you can use with the *Medicine for Ukraine REST API*.
+The API provides you with access to the underlying data sources (e.g., spreadsheet and database).
 
 ## API Calls
 
@@ -9,6 +10,18 @@ This page details the various commands you can use with the *Medicine for Ukrain
 | **Supported Methods** | `GET` |
 |-----------------------|-------|
 | **Return Codes**      | `200` |
+
+Returns a list of **language codes** that have been defined in the spreadsheet that can be used in the Medicine for Ukraine interface.
+
+#### Example Usage
+
+```bash
+$ curl
+```
+
+```json
+{}
+```
 
 ### `/countries/`
 
