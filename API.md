@@ -27,11 +27,11 @@ The following JSON response is returned if everything works as expected. In the 
 |-----------------------|-------|
 | **Return Codes**      | `200` |
 
-Returns a list of **country codes** for which we have at least one online shop link that delivers to the given country.
+Returns a list of **country information** for which we have at least one online shop link that delivers to the given country.
 
 #### Example Output
 
-The following JSON response is returned if everything works as expected. In the example below, eight language codes have been returned.
+The following JSON response is returned if everything works as expected. In the example below, two countries have been returned.
 
 ```json
 [
