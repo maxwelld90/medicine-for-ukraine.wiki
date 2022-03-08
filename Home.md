@@ -1,4 +1,4 @@
-# Welcome to the `medicine-for-ukraine` 🇺🇦 Wiki! <a href="https://medicineforukraine.org"><img align="right" width="100" src="./.img/logo.svg" /></a>
+# The `medicine-for-ukraine` Wiki! <a href="https://medicineforukraine.org"><img align="right" width="100" src="./.img/logo.svg" /></a>
 
 This Wiki contains documentation and guides related to the `medicine-for-ukraine` project.
 
