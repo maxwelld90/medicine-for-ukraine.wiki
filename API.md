@@ -29,6 +29,16 @@ The following JSON response is returned if everything works as expected. In the 
 
 Returns a list of **country information** for which we have at least one online shop link that delivers to the given country.
 
+#### Response Structure
+
+A JSON array, consisting of a series of objects comprised of:
+
+- **`code`**, representing the country code (string);
+- **`name`**, the full display name (in English) of the country; and
+- **`flag_url`**, the URL of the country's SVG flag representation.
+
+Note `flag_url` does not provide a full path to the static file's location; append `flag_url` to this path in your implementation.
+
 #### Example Output
 
 The following JSON response is returned if everything works as expected. In the example below, two countries have been returned.
