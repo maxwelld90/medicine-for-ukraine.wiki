@@ -13,11 +13,9 @@ The API provides you with access to the underlying data sources (e.g., spreadshe
 
 Returns a list of **language codes** that have been defined in the spreadsheet that can be used in the Medicine for Ukraine interface.
 
-#### Example Usage
+#### Example Output
 
-```bash
-$ curl https://url-to-api-server/languages/
-```
+The following JSON response is returned if everything works as expected. In the example below, eight language codes have been returned.
 
 ```json
 {"language_codes":["EN","UA","ES","PL","FR","NL","CZ","RO"]}
