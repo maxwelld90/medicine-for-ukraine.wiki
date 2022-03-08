@@ -5,7 +5,11 @@
 <style type="text/css">
 	.st0{fill:#005BBB;}
 	.st1{fill:#FFD500;}
-	.text{filter: invert(100%);}
+	.text{fill: #000000;}
+
+	@media (prefers-color-scheme: dark) {
+		.text{fill: #FFFFFF;}
+	}
 </style>
 <rect class="st0" width="274" height="91.3"/>
 <rect y="91.3" class="st1" width="274" height="91.3"/>
