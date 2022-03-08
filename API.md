@@ -99,6 +99,58 @@ The following JSON response is returned if everything works as expected. In the 
 | **Parameters**        | `df_str`, `country_code` |
 | **Return Codes**      | `200`                    |
 
+Returns a series of unique *items* that have been provided in the spreadsheet.
+Requires the user to specify what sheet to use (`df_str`) and the country for which items are to be delivered (`country_code`).
+
+#### Response Structure
+
+A JSON object, consisting of a series of objects comprised of:
+
+- **`address_lines`**, a multi-line string (with linebreaks denoted by `\r\n`) representing a mailable address.
+
+#### Example Output
+
+```json
+{
+  "items": [
+    {
+      "row_number": 5,
+      "item_names_by_language": {
+        "EN": "bandage israelienne",
+        "UA,RU": "Ізраїльські бандажі 4\", 6\", 12\"",
+        "ES": "Vendaje de emergencia israeli",
+        "PL": "Israeli Battle Bandages",
+        "FR": "bandage israelienne",
+        "NL": "Israëlische verband",
+        "CZE": "Izraelský tlakový obvaz",
+        "RO": ""
+      },
+      "is_high_priority": false,
+      "number_ordered": 51,
+      "number_needed": null
+    },
+    {
+      "row_number": 29,
+      "item_names_by_language": {
+        "EN": "tactical glasses",
+        "UA,RU": "Окуляри тактичні",
+        "ES": " lentes táctico ",
+        "PL": "okulary taktyczne",
+        "FR": "Lunettes tactiques",
+        "NL": "",
+        "CZE": "taktické brýle",
+        "RO": ""
+      },
+      "is_high_priority": false,
+      "number_ordered": "",
+      "number_needed": null
+    }
+  ],
+  "df_str": "meds",
+  "count": 2
+}
+```
+
 ### `/links/<str:df_str>/<str:country_code>/<int:item_index>/`
 
 | **Property**          | **Value**                              |
