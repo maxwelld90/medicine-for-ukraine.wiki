@@ -71,6 +71,8 @@ The following JSON response is returned if everything works as expected. In the 
 | **Parameters**        | `country_code` |
 | **Return Codes**      | `200`          |
 
+Returns one or more addresses associated with a country, as given by the `country_code` parameter.
+
 #### Response Structure
 
 A JSON array, consisting of a series of objects comprised of:
