@@ -23,6 +23,31 @@ The following JSON response is returned if everything works as expected. In the 
 
 ### `/countries/`
 
+| **Supported Methods** | `GET` |
+|-----------------------|-------|
+| **Return Codes**      | `200` |
+
+Returns a list of **country codes** for which we have at least one online shop link that delivers to the given country.
+
+#### Example Output
+
+The following JSON response is returned if everything works as expected. In the example below, eight language codes have been returned.
+
+```json
+[
+  {
+    "code": "PL",
+    "name": "Poland",
+    "flag_url": "poland.svg"
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "flag_url": "spain.svg"
+  }
+]
+```
+
 ### `/countries/address/<str:country_code>/`
 
 ### `/items/<str:df_str>/<str:country_code>`
