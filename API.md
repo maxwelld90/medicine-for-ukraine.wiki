@@ -1,12 +1,14 @@
 # API Documentation <a href="https://medicineforukraine.org"><img align="right" width="160" src="./.img/logo.svg" /></a>
 
-This page details the various commands you can use with the *Medicine for Ukraine API*.
+This page details the various commands you can use with the *Medicine for Ukraine REST API*.
 
 ## API Calls
 
 ### `/languages/`
 
+|-------------------------------|
 | **Supported Methods** | `GET` |
+|-------------------------------|
 
 ### `/countries/`
 
