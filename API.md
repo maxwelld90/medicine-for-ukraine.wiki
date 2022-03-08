@@ -6,9 +6,9 @@ This page details the various commands you can use with the *Medicine for Ukrain
 
 ### `/languages/`
 
-|-------------------------------|
 | **Supported Methods** | `GET` |
-|-------------------------------|
+|-----------------------|-------|
+| **Return Codes**      | `200` |
 
 ### `/countries/`
 
