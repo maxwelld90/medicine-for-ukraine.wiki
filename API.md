@@ -71,6 +71,22 @@ The following JSON response is returned if everything works as expected. In the 
 | **Parameters**        | `country_code` |
 | **Return Codes**      | `200`          |
 
+#### Response Structure
+
+A JSON array, consisting of a series of objects comprised of:
+
+- **`address_lines`**, a multi-line string (with linebreaks denoted by `\r\n`) representing a mailable address.
+
+#### Example Output
+
+The following JSON response is returned if everything works as expected. In the example below, the country `Poland` has one active address associated with it; this is listed.
+
+[
+  {
+    "address_lines": "Address Line 1\r\nAddress Line 2\r\nPOLAND"
+  }
+]
+
 ### `/items/<str:df_str>/<str:country_code>/`
 
 | **Property**          | **Value**                |
