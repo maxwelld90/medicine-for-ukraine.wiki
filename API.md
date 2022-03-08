@@ -81,11 +81,13 @@ A JSON array, consisting of a series of objects comprised of:
 
 The following JSON response is returned if everything works as expected. In the example below, the country `Poland` has one active address associated with it; this is listed.
 
+```json
 [
   {
     "address_lines": "Address Line 1\r\nAddress Line 2\r\nPOLAND"
   }
 ]
+```
 
 ### `/items/<str:df_str>/<str:country_code>/`
 
