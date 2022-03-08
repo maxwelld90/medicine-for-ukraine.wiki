@@ -10,7 +10,6 @@ The API provides you with access to the underlying data sources (e.g., spreadshe
 | **Supported Methods** | `GET` |
 |-----------------------|-------|
 | **Parameters**        | N/A   |
-|-----------------------|-------|
 | **Return Codes**      | `200` |
 
 
