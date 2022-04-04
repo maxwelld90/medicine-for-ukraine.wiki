@@ -1,219 +1,658 @@
 # API Documentation <a href="https://medicineforukraine.org"><img align="right" width="160" src="./.img/logo.svg" /></a>
 
-This page details the various commands you can use with the *Medicine for Ukraine REST API*.
-The API provides you with access to the underlying data sources (e.g., spreadsheet and database).
+This page lists the different calls that the Medicine for Ukraine API supports. Example input/outputs are also provided. **Note the inclusion of the trailing slash - this is important!**
 
-## API Calls
+> Note that **country and language codes are the same**; they are context-dependent. For example, `pl` when referring to languages refers to the Polish language, whereas for a delivery location, `pl` represents Poland, the country.
 
-### `/languages/`
+> **All country and language codes are presented in lowercase**. This is to avoid issues with comparisons. Try to ensure that all codes are in lowercase in your implementation to avoid these problems!
 
-| **Property**          | **Value** |
-|-----------------------|-----------|
-| **Supported Methods** | `GET`     |
-| **Parameters**        | N/A       |
-| **Return Codes**      | `200`     |
+> **Data retrieved from `/items/<uuid:recipient_id>/` and `links/<uuid:recipient_id>/<int:row_number>/` are cached on the server, and are periodically updated from the central data source (up to once an hour). This therefore means that changes made in the spreadsheets may not be reflected straight away. A manual refresh is possible; contact the developers for more information.**
 
+* [`/countries/`](#countries) - Lists all countries currently present in the database.
+* [`/languages/`](#languages) - Lists supported languages on the platform.
+* [`/recipients/`](#recipients) - Lists all available recipients currently setup on the platform.
+* [`/recipients/address/<uuid:recipient_id>/`](#recipient-address) - Returns the address for a given recipient.
+* [`/items/<uuid:recipient_id>/`](#items) - Returns all of the items that are available from the given recipient's spreadsheet.
+* [`/links/<uuid:recipient_id>/<int:row_number>/`](#links) - Returns all accessible links for a given item, denoted by the item's row number, and the recipient requesting it.
 
-Returns a list of **language codes** that have been defined in the spreadsheet that can be used in the Medicine for Ukraine interface.
+**Last Updated: 2022-04-04**
 
-#### Example Output
+## <a id="countries"></a>`/countries/`
 
-The following JSON response is returned if everything works as expected. In the example below, eight language codes have been returned.
+Returns all countries currently present in the system's database. Includes additional metadata for each country, such as the URL for the corresponding country's flag.
 
-```json
-{"language_codes":["EN","UA","ES","PL","FR","NL","CZ","RO"]}
-```
+| **Property**          | **Value**    |
+|-----------------------|--------------|
+| **Supported Methods** | `GET`        |
+| **Parameters**        | N/A          |
+| **Querystrings**      | N/A          |
+| **Return Codes**      | `200`        |
 
-### `/countries/`
+### Example Output
 
-| **Property**          | **Value** |
-|-----------------------|-----------|
-| **Supported Methods** | `GET`     |
-| **Parameters**        | N/A       |
-| **Return Codes**      | `200`     |
-
-Returns a list of **country information** for which we have at least one online shop link that delivers to the given country.
-
-#### Response Structure
-
-A JSON array, consisting of a series of objects comprised of:
-
-- **`code`**, representing the country code (string);
-- **`name`**, the full display name (in English) of the country; and
-- **`flag_url`**, the URL of the country's SVG flag representation.
-
-Note `flag_url` does not provide a full path to the static file's location; append `flag_url` to this path in your implementation.
-
-#### Example Output
-
-The following JSON response is returned if everything works as expected. In the example below, two countries have been returned.
-
-```json
-[
-  {
-    "code": "PL",
-    "name": "Poland",
-    "flag_url": "poland.svg"
-  },
-  {
-    "code": "ES",
-    "name": "Spain",
-    "flag_url": "spain.svg"
-  }
-]
-```
-
-### `/countries/address/<str:country_code>/`
-
-| **Property**          | **Value**      |
-|-----------------------|----------------|
-| **Supported Methods** | `GET`          |
-| **Parameters**        | `country_code` |
-| **Return Codes**      | `200`          |
-
-Returns one or more addresses associated with a country, as given by the `country_code` parameter.
-
-#### Response Structure
-
-A JSON array, consisting of a series of objects comprised of:
-
-- **`address_lines`**, a multi-line string (with linebreaks denoted by `\r\n`) representing a mailable address.
-
-#### Example Output
-
-The following JSON response is returned if everything works as expected. In the example below, the country `Poland` has one active address associated with it; this is listed.
-
-```json
-[
-  {
-    "address_lines": "Address Line 1\r\nAddress Line 2\r\nPOLAND"
-  }
-]
-```
-
-### `/items/<str:df_str>/<str:country_code>/`
-
-| **Property**          | **Value**                |
-|-----------------------|--------------------------|
-| **Supported Methods** | `GET`                    |
-| **Parameters**        | `df_str`, `country_code` |
-| **Return Codes**      | `200`                    |
-
-Returns a series of unique *items* that have been provided in the spreadsheet.
-Requires the user to specify what sheet to use (`df_str`) and the country for which items are to be delivered (`country_code`).
-
-#### Response Structure
-
-A JSON object, consisting of a series of objects comprised of:
-
-- **`df_str`**, a duplicate of the sheet type used;
-- **`count`**, representing the number of items returned; and
-- **`items`**, a JSON array representing the unique items.
-
-Note that the length of the `items` array equals the value specified by `count`.
-
-Each item object in the `items` array consists of:
-
-- **`row_number`**, the (semi-)unique identifier for the item as taken from the spreadsheet;
-- **`item_names_by_language`**, a further JSON object with different language translations for the item (see `/languages/`);
-- **`is_high_priority`**, a boolean indicating whether the item has been marked as high priority or not in the spreadsheet;
-- **`number_ordered`**, an integer representing the number that have been ordered, as marked in the spreadsheet; and
-- **`number_needed`**, an string or integer representing the value from the `Required` field in the spreadsheet.
-
-Note that for `number_ordered` and `number_needed`, values may not be supplied: if this is the case, the item's value for one or both of these fields will be `null`. `is_high_priority` is determined by the value of the `Priority` field; if `High`, this is `true`. Some language translations may be unavailable, too. If a language translation is unavailable, `null` is returned.
-
-#### Example Output
-
-The example output below lists two items for the country specified (`NL`): bandages and tactical glasses.
+This example provides a single country in the `countries` array.
 
 ```json
 {
-  "items": [
-    {
-      "row_number": 5,
-      "item_names_by_language": {
-        "EN": "bandage israelienne",
-        "UA": "Ізраїльські бандажі 4\", 6\", 12\"",
-        "ES": "Vendaje de emergencia israeli",
-        "PL": "Israeli Battle Bandages",
-        "FR": "bandage israelienne",
-        "NL": "Israëlische verband",
-        "CZ": "Izraelský tlakový obvaz",
-        "RO": ""
-      },
-      "is_high_priority": false,
-      "number_ordered": 51,
-      "number_needed": null
-    },
-    {
-      "row_number": 29,
-      "item_names_by_language": {
-        "EN": "tactical glasses",
-        "UA": "Окуляри тактичні",
-        "ES": " lentes táctico ",
-        "PL": "okulary taktyczne",
-        "FR": "Lunettes tactiques",
-        "NL": "",
-        "CZ": "taktické brýle",
-        "RO": ""
-      },
-      "is_high_priority": false,
-      "number_ordered": "",
-      "number_needed": null
-    }
-  ],
-  "df_str": "meds",
-  "count": 2
+    "count": 1,
+    "countries": [
+        {
+            "code": "pl",
+            "names": {
+                "en": "Poland",
+                "pl": "Polska",
+                "de": "Polski",
+                "es": "Polska",
+                "ua": null
+            },
+            "default": "Poland",
+            "flag_url": "pl.svg"
+        }
+    ]
 }
 ```
 
-### `/links/<str:df_str>/<str:country_code>/<int:item_index>/`
+### Standard `200` Response
 
-| **Property**          | **Value**                              |
-|-----------------------|----------------------------------------|
-| **Supported Methods** | `GET`                                  |
-| **Parameters**        | `df_str`, `country_code`, `item_index` |
-| **Return Codes**      | `200`                                  |
+#### `count`
 
-Returns a series of *links* to online retailers, for a particular *item* (`item_index`). You must specify the country code (`country_code`) and source sheet (`df_str`).
+An `integer`, representing the total number of countries listed in the `countries` array.
 
-#### Response Structure
+#### `countries`
 
-A JSON object, consisting of a series of objects comprised of:
+An `array` of `country` objects (see below). Each object represents a country that is included in the system's database. Ordered by code in ascending order (i.e., `A`-`Z`).
 
-- **`df_str`**, a copy of the sheet identifier that was specified;
-- **`country_code`**, a copy of the country code that was specified;
-- **`count`**, the number of links returned; and
-- **`links`**, a JSON array of link objects.
+#### <a id="country-object"></a>`country` Object
 
-Each link object in the `links` array consists of the following.
+Represents a country.
 
-- **`url`**, the URL to the online retailer's website showing the item in question;
-- **`price`**, the manually curated price (in **EUR** for consistency) of the item; and
-- **`last_checked`**, the date and time (in ISO format) of when the price was last checked.
+##### `code`
 
-Note that not all URLs will have had prices applied to them; `null` will be the value for `price` and `last_checked` if this is true. These values are provided so end users can gauge how much an item will cost from a given retailer without having to examine the link themselves.
+A `string` representing the **code** of a country. Codes are short strings that identify a language (e.g., `pl` represents `Poland`), typically two characters in length. **These codes are always in lowercase; try to ensure that you use lowercase in your implementations to avoid issues.**
 
-#### Example Output
+##### `names`
 
-The example output below lists two links for gauze from Polish online shops. One item has been price checked; the other has not.
+A further `object` representing the native names for the country in the respective languages that the system supports. Each key for the object should therefore be treated as a **language code**, with the value for the key/value pairing the string representation of the country's name in the given language. For example, for the country Spain, the value for the `es` key/value pairing will be `España`.
+
+> Note that translations may be unavailable; if this is the case, the value will be represented with `null`. In the example above, the Ukrainian translation of Poland is not defined.
+
+##### `default`
+
+A `string` representing the default language name for the country, only to be used as a fallback if a native translation is unavailable. This is guaranteed to be available.
+
+##### `flag_url`
+
+A `string` representing the filename of the country's flag, which is appended to the path `front/public/static/img/flags/` (in the repository).
+
+## <a id="languages"></a>`/languages/`
+
+Returns all currently supported languages on the Medicine for Ukraine platform.
+
+| **Property**          | **Value**    |
+|-----------------------|--------------|
+| **Supported Methods** | `GET`        |
+| **Parameters**        | N/A          |
+| **Querystrings**      | N/A          |
+| **Return Codes**      | `200`, `500` |
+
+### Example Output
 
 ```json
 {
-  "links": [
-    {
-      "url": "https://www.paramedyk24.pl/opatrunek-celox-gauze.html",
-      "price": 47.69,
-      "last_checked": "2022-03-07T22:49:48Z"
-    },
-    {
-      "url": "https://aedmax24.pl/pl/p/Opatrunek-hemostatyczny-Celox-Gauze-Z-Fold/345",
-      "price": null,
-      "last_checked": null
+    "count": 5,
+    "codes": [
+        "en",
+        "es",
+        "de",
+        "pl",
+        "ua"
+    ],
+    "default": "en",
+    "sitenames": {
+        "en": "Medicine for Ukraine",
+        "es": "Medicina para Ucrania",
+        "de": "Medizin für die Ukraine",
+        "pl": "Medycyna dla Ukrainy",
+        "ua": "Медицина для України"
     }
-  ],
-  "df_str": "meds",
-  "country_code": "PL",
-  "count": 2
 }
+```
+
+### Standard `200` Response Breakdown
+
+#### `count`
+
+An `integer`, representing the total number of languages present.
+
+#### `codes`
+
+An `array` of `string`s, with each string representing the **code** of a supported language. Codes are short strings that identify a language (e.g., `en` represents `English`), typically two characters in length. **These codes are always in lowercase; try to ensure that you use lowercase in your implementations to avoid issues.**
+
+#### `default`
+
+A `string`, denoting the code for the **default language**. The default language is the language that is guaranteed to have a string representation for whatever is being shown (e.g., items, supplier names, etc.). This should be used as a safe fallback if a translation string for another language is unavailable.
+
+#### `sitenames`
+
+An `object`, representing the translation of the website's name, `Medicine for Ukraine`, in all supported languages. Keys for the nested object are the codes - again, always in lowercase.
+
+### Server Error `500` Response
+
+This status is returned if the server cannot locate the languages file for reading. This should not happen in normal deployment! The following body will be returned in this scenario.
+
+```json
+{
+    "message": "The languages file was not found.",
+    "exception": "FileNotFoundError"
+}
+```
+
+## <a id="recipients"></a>`/recipients/`
+
+Returns all currently active recipients setup on the platform.
+
+> Recipients listed as `is_active` in the database are returned. Inactive recipients are ignored.
+
+| **Property**          | **Value**    |
+|-----------------------|--------------|
+| **Supported Methods** | `GET`        |
+| **Parameters**        | N/A          |
+| **Querystrings**      | N/A          |
+| **Return Codes**      | `200`        |
+
+### Example Output
+
+```json
+{
+    "count": 1,
+    "recipients": [
+        {
+            "recipient_id": "04a01001-3ae8-4669-a858-27097e8dae2a",
+            "names": {
+                "en": "Olena",
+                "es": null,
+                "de": null,
+                "pl": null,
+                "ua": null,
+                "default": "Olena"
+            },
+            "tagline": {
+                "en": "Seeking medical equipment for injured troops",
+                "es": null,
+                "de": null,
+                "pl": null,
+                "ua": null,
+                "default": "Seeking medical equipment for injured troops"
+            },
+            "requires_password": false,
+            "contact_information": [
+                {
+                    "string": {
+                        "en": "Telegram",
+                        "es": null,
+                        "de": null,
+                        "pl": null,
+                        "ua": null,
+                        "default": "Telegram"
+                    },
+                    "url": "http://some-telegram-link.com"
+                },
+                {
+                    "string": {
+                        "en": "Another link",
+                        "es": null,
+                        "de": null,
+                        "pl": null,
+                        "ua": null,
+                        "default": "Another link"
+                    },
+                    "url": "http://someurl.com"
+                }
+            ],
+            "warehouse_country": {
+                "code": "pl",
+                "names": {
+                    "en": "Poland",
+                    "pl": "Polska",
+                    "de": "Polski",
+                    "es": "Polska",
+                    "ua": null
+                },
+                "default": "Poland",
+                "flag_url": "pl.svg"
+            }
+        }
+    ]
+}
+```
+
+### Standard `200` Response Breakdown
+
+#### `count`
+
+An `integer` representing the number of recipient objects returned in the `recipients` array.
+
+#### `recipients`
+
+An `array` of recipient objects. The size of the array matches the value of `count`.
+
+#### `recipient` Object
+
+Provides the details for a specific recipient, or individual/organisation that is soliciting for donations.
+
+##### `recipient_id`
+
+A `uuid`, the unique identifier for the specific recipient. This identifier should be stored by your implementation for additional API calls, such as when requesting the items that are required by a recipient.
+
+##### `names`
+
+An `object`, representing the translation of the recipient's name. May be an individual's name, or the name of an organisation. Provided are translations in all supported languages, with the key denoting the **language code** (i.e., `pl` for Polish), and the value representing the native translation/representation of the name in that language. All language codes are in lowercase.
+
+> Some translations may not have been made available; in this instance, `null` is returned as the value for the given language code. In the example above, representations in `es`, `de`, `pl`, and `ua` are not supplied.
+
+> A `default` language code is supplied, yielding a translation/representation to English. This is guaranteed to be present; it can be used as a fallback if the langauge being sought does not have a translation/representation available.
+
+##### `tagline`
+
+An `object`, representing a tagline for the recipient. This for example can provide a short motivation or description of what the recipient is seeking to motivate users to click on their name. Like with `names`, translations/representations are provided in all supported languages. The key denotes the **language code** (i.e., `es` for Spanish), and the value represents the native translation/representation of the tagline in that language. All language codes are in lowercase.
+
+> Some representations may not be made available; in this instance, `null` is returned as the value for the given language code.
+
+> Like with `names`, a `default` language code is supplied. This yields a translation/representation to English. This is guaranteed to be present; it can be used as a fallback if the language being sought does not have a translation/representation available.
+
+##### `requires_password`
+
+A `boolean` value, denoting whether the recipient's warehouse address should be publicly made available without requiring a password to reveal it.
+
+**Assume for now that this is set to `false`.**
+
+##### `contact_information`
+
+An `array` of `contactDetail` objects. These provide a means for listing one or more ways to contact the recipient via some URL (e.g., through a Telegram URL, a Phone URL (`tel://`), or a E-Mail `mailto://` link). Each `contactDetail` object contains both `string` and `url` properties. `url` denotes the URL through which the recipient can be contacted. The `string` property is a further `object`, representing a human-friendly string representation to display to the user. `string` is provided in all supported languages, with the key denoting the **language code** (i.e., `ua` for Ukrainian). The value represents the native translation/representation of the tagline in that language. All language codes are in lowercase.
+
+> Some `string` representations may not be made available in a given language; in this instance, `null` is returned as the value for the given language code.
+
+> Like with `names` and `tagline`, a `default` language code is supplied for `string`. This yields a translation/representation to English. This is guaranteed to be present; it can be used as a fallback if the language being sought does not have a translation/representation available.
+
+##### `warehouse_country`
+
+A country `object`, which represents the country in which the recipient's warehouse is located. See the [country](#country-object) for details on the properties provided here.
+
+## <a id="recipient-address"></a>`/recipients/address/<uuid:recipient_id>/`
+
+Returns an address for a given recipient's warehouse, specified by `recipient_id` in the URL.
+
+> If a recipient's address is password protected, and either:
+>
+> * no password is supplied; or
+> * an invalid password is supplied,
+>
+> the server will respond with a `403` error.
+
+| **Property**          | **Value**                         |
+|-----------------------|-----------------------------------|
+| **Supported Methods** | `GET`                             |
+| **Parameters**        | `recipient_id` (`uuid`)           |
+| **Querystrings**      | `password` (`string`, *optional*) |
+| **Return Codes**      | `200`, `403`, `404`               |
+
+### Example Output
+
+```json
+{
+    "recipient_id": "04a01001-3ae8-4669-a858-27097e8dae2a",
+    "warehouse_address": {
+        "country": {
+            "code": "pl",
+            "names": {
+                "en": "Poland",
+                "pl": "Polska",
+                "de": "Polski",
+                "es": "Polska",
+                "ua": null
+            },
+            "default": "Poland",
+            "flag_url": "pl.svg"
+        },
+        "address": "Pl. Daszyńskiego Ignacego 138\r\nOpole\r\n45-059\r\nPoland"
+    }
+}
+```
+
+### Standard `200` Response Breakdown
+
+#### `recipient_id`
+
+A `uuid` representing the recipient's unique identifier.
+
+#### `warehouse_address`
+
+An `object`, consisting of both a `country` object and `address`. Details on the country object can be seen at the [previous definition of the object](#country-object). The `country` object represents the country in which the recipient's warehouse is located. The `address` is a string, representing the address to which items should be sent.
+
+> The string representation of an `address` can be multiline - look for `\r\n` characters to denote the line break.
+
+### Unauthorized `403` Error
+
+This status is returned if the recipient has marked for their warehouse's delivery address to be password protected. The following body will be returned in this instance, along with the `403` code.
+
+```json
+{
+    "message": "You do not have the rights to access this address.",
+    "exception": "Unauthorized"
+}
+```
+
+In order to fix this issue, provide the `password` querystring as part of the `GET` request. A plaintext password should be supplied. If the password is incorrect, the same `403` error will be returned.
+
+### Unknown Recipient `404` Error
+
+This status is returned if an unrecognised recipient `uuid` identifier is supplied, or if the identifier is valid but the recipient is inactive. The following body will be returned along with the `404` code.
+
+```json
+{
+    "message": "The specificed recipient was not found.",
+    "exception": "DoesNotExist"
+}
+```
+
+## <a id="items"></a>`/items/<uuid:recipient_id>/`
+
+Returns all items that are currently available from the given recipient's (denoted by parameter `recipient_id`) list of items, as provided in their linked spreadsheet.
+
+| **Property**          | **Value**               |
+|-----------------------|-------------------------|
+| **Supported Methods** | `GET`                   |
+| **Parameters**        | `recipient_id` (`uuid`) |
+| **Querystrings**      | N/A                     |
+| **Return Codes**      | `200`, `404`, `500`     |
+
+### Example Output
+
+This example provides two items in the `items` array.
+
+```json
+{
+    "items": [
+        {
+            "required": 1000,
+            "ordered": null,
+            "row_number": 0,
+            "lowest_price": "27.50",
+            "score": 1.5327272727,
+            "is_high_priority": true,
+            "item_name_by_language": {
+                "en": "Tourniquet military CAT (or SOF-T less comfortable but still useful)",
+                "default": "Tourniquet military CAT (or SOF-T less comfortable but still useful)",
+                "es": "Torniquete de combate táctico médico CAT",
+                "pl": "taktyczna opaska uciskowa  CAT",
+                "de": null,
+                "ua": null
+            }
+        },
+        {
+            "required": true,
+            "ordered": null,
+            "row_number": 2,
+            "lowest_price": "2597.00",
+            "score": 1.5003465537,
+            "is_high_priority": true,
+            "item_name_by_language": {
+                "en": "Monocular Térmico Pulsar Helion 2 XQ50F",
+                "default": "Monocular Térmico Pulsar Helion 2 XQ50F",
+                "es": null,
+                "pl": "Monokular termowizyjny",
+                "de": null,
+                "ua": null
+            }
+        }
+    ],
+    "recipient_id": "04a01001-3ae8-4669-a858-27097e8dae2a",
+    "count": 2
+}
+```
+
+### Standard `200` Response Breakdown
+
+#### `recipient_id`
+
+A `uuid` representing the unique identifier for the recipient. Mirrored from the request's parameters.
+
+#### `count`
+
+An `integer`, representing the total number of `item` objects in the `items` array.
+
+#### `items`
+
+An `array` of `item` objects, ordered in descending order by the `score` property of each. Each `item` object represents the details for a specific item that the recipient is seeking to acquire. Items shown have a least one valid link available for them (i.e., a link that is in stock and ships to the country where the recipient's warehouse is located).
+
+#### `item` Object
+
+Represents the details of a specific item that the recipient is soliciting for.
+
+> **Note that available details vary from item to item; this is highly dependent upon the recipient keeping their spreadsheet and inventory of links up-to-date.**
+
+> **Data is periodically refreshed from the data source; changes may not be immediately reflected.**
+
+##### `required`
+
+An `integer` representing the total quantity of items that are sought by the recipient.
+
+> This value may not be provided by the recipient, in which case `null` will be returned.
+
+##### `ordered`
+
+An `integer` value representing the total number of items that have currently been ordered and delivered to the recipient before the last data refresh.
+
+> The recipient may not provide this value, in which case `null` will be returned.
+
+> Recipients often use the phrase `many` to denote that they do not have a specific target number in mind, but require plenty of the item. This is usually left to low value items. If this has been provied, a `boolean` value of `true` will be used in place instead.
+
+##### `row_number`
+
+An `integer` value denoting the row number in the recipient's source spreadsheet for the given item in question.
+
+> **This is the closest we have to a unique identifier for a recipient's item, and should be treated as such.** Recipients have been instructed to not delete existing rows from their sheets to ensure integrity of this field.
+
+##### `lowest_price`
+
+A `string` value representing the lowest price from the associated valid links for the given items, shown in Euros.
+
+> This value is already formatted to two decimal places, i.e., `"25.00"` for &euro;5.00.
+
+##### `score`
+
+A `float` representing the score for the item as assigned by the ranking algorithm. Items are ordered in descending order by this property.
+
+##### `is_high_priority`
+
+A `boolean` indiciating that the item is a sought-after item, or "high value". If indicated by the recipient as such, `true` is provided.
+
+##### `item_name_by_language`
+
+A further `object`, representing a human-friendly string representation to display to the user. `item_name_by_language` is provided in all supported languages, with the key denoting the **language code** (i.e., `en` for English). The value represents the native translation/representation of the item's name in that language. All language codes are in lowercase.
+
+> Some `item_name_by_language` representations may not be made available in a given language; in this instance, `null` is returned as the value for the given language code.
+
+> A `default` language code is supplied for `string`. This yields a translation/representation to English. This is guaranteed to be present; it can be used as a fallback if the language being sought does not have a translation/representation available.
+
+### Unknown Recipient `404` Error
+
+This status is returned if an unrecognised recipient `uuid` identifier is supplied, or if the identifier is valid but the recipient is inactive. The following body will be returned along with the `404` code.
+
+```json
+{
+    "message": "The specificed recipient does not exist.",
+    "exception": "DoesNotExist"
+}
+```
+
+### Server Error `500` Error
+
+A series of internal server errors can occur when attempting to connect to the Google Sheets API, or if the caching server is unavailable. These are all handled by a `500` error, with a body returned like the example below.
+
+```json
+{
+    "message": "Connection failed.",
+    "exception": "GoogleConnectionError"
+}
+```
+
+Exceptions include:
+
+* `CacheConnectionError`, if the server cannot connect to the cache server;
+* `GoogleConnectionError`, if the server cannot connect to the Google API;
+* `UnknownDocumentError`, if the document cannot be accessed;
+* `UnknownSheetError`, if the document does not contain the expected sheet;
+* `UnknownDataFrameError`, if an unrecognised `DataFrame` is accessed.
+
+The `message` property will provide an English representation of the specified error. Other exceptions are possible if database errors occur, for example.
+
+## <a id="links"></a>`/links/<uuid:recipient_id>/<int:row_number>/`
+
+Provides all vetted, available links for a given item.
+
+| **Property**          | **Value**                                         |
+|-----------------------|---------------------------------------------------|
+| **Supported Methods** | `GET`                                             |
+| **Parameters**        | `recipient_id` (`uuid`), `row_number` (`integer`) |
+| **Querystrings**      | N/A                                               |
+| **Return Codes**      | `200`, `404`, `500`                               |
+
+### Example Output
+
+This example provides a single link for a given item (denoted by the `recipient_id` and `row_number` properties).
+
+```json
+{
+    "links": [
+        {
+            "url": "https://www.a-alvarez.com/caza/monoculares_termicos/100038699/monocular-termico-pulsar-helion-2-xq50f",
+            "domain": "a-alvarez.com",
+            "price": "2597.00",
+            "last_checked": "2022-03-30T00:00:00Z",
+            "in_stock": true,
+            "ships_to": [
+                {
+                    "code": "pl",
+                    "names": {
+                        "en": "Poland",
+                        "pl": "Polska",
+                        "de": "Polski",
+                        "es": "Polska",
+                        "ua": null
+                    },
+                    "default": "Poland",
+                    "flag_url": "pl.svg"
+                }
+            ]
+        }
+    ],
+    "recipient_id": "04a01001-3ae8-4669-a858-27097e8dae2a",
+    "row_number": 2,
+    "count": 1
+}
+```
+
+### Standard `200` Response Breakdown
+
+#### `recipient_id`
+
+A `uuid` representing the unique identifier for the recipient. Mirrored from the request's parameters.
+
+### `row_number`
+
+An `integer` representing the row number of the selected item in the recipient's source spreadsheet.
+
+#### `count`
+
+An `integer` denoting the total number of `link` items in the `links` array.
+
+#### `links`
+
+An `array` of `link` objects. Provides the links available for use by the user.
+
+> **Note that not all saved links will be shown.** At present, links are hidden if:
+>
+> * the item is marked as out of stock at the link; or
+> * the shop linked to does not ship to the country where the recipient's warehouse is located.
+
+Each `link` object is comprised of the following properties.
+
+##### `url`
+
+A `string` representing the full URL to access the item at the specified online shop. This URL is escaped and ready to be placed into an anchor.
+
+##### `domain`
+
+A `string` of the link's domain. For example, a URL of `https://www.amazon.de` will yield `amazon.de` here. This is for presentational purposes.
+
+##### `price`
+
+Provides the latest checked price, in Euros, of the item on the website given. Formatted as a `string`, to two decimal places. For example, a value of `"129.99"` represents &euro;129.99.
+
+##### `last_checked`
+
+A `string`, representing a timezone-aware ISO-8601 formatted date/time representation. This denotes the last date/time where the price was updated. For presentational purposes.
+
+##### `in_stock`
+
+A `boolean` that denotes whether the item is marked in stock (`true`) or not.
+
+##### `ships_to`
+
+An `array` of `country` objects. Each `country` listed in this array denotes that the shop hosting the link shops the given item to the country in question. [Refer to earlier documentation on the `country` object for the properties provided](#country-object).
+
+
+
+### Unknown Recipient `404` Error
+
+This status is returned if an unrecognised recipient `uuid` identifier is supplied, or if the identifier is valid but the recipient is inactive. The following body will be returned along with the `404` code.
+
+```json
+{
+    "message": "The specificed recipient does not exist.",
+    "exception": "DoesNotExist"
+}
+```
+
+### Server Error `500` Error
+
+A series of internal server errors can occur when attempting to connect to the Google Sheets API, or if the caching server is unavailable. These are all handled by a `500` error, with a body returned like the example below.
+
+```json
+{
+    "message": "Connection failed.",
+    "exception": "GoogleConnectionError"
+}
+```
+
+Exceptions include:
+
+* `CacheConnectionError`, if the server cannot connect to the cache server;
+* `GoogleConnectionError`, if the server cannot connect to the Google API;
+* `UnknownDocumentError`, if the document cannot be accessed;
+* `UnknownSheetError`, if the document does not contain the expected sheet;
+* `UnknownDataFrameError`, if an unrecognised `DataFrame` is accessed.
+
+The `message` property will provide an English representation of the specified error. Other exceptions are possible if database errors occur, for example.
+
+## <a id="save"></a>`/save/`
+
+Provides the ability to save a complete request to the server.
+
+| **Property**          | **Value**           |
+|-----------------------|---------------------|
+| **Supported Methods** | `POST`              |
+| **Parameters**        | N/A                 |
+| **Querystrings**      | N/A                 |
+| **Return Codes**      | `200`, `400`, `500` |
+
+**Work in progress**
+
+## Example Request Body
+
+The following complete example is a valid request. This is submitted as the body of the `POST` request.
+
+```json
+...
 ```
