@@ -26,7 +26,7 @@ Returns all countries currently present in the system's database. Includes addit
 | **Supported Methods** | `GET`        |
 | **Parameters**        | N/A          |
 | **Querystrings**      | N/A          |
-| **Return Codes**      | `200`        |
+| **Return Codes**      | `200`, `500` |
 
 ### Example Output
 
@@ -83,6 +83,17 @@ A `string` representing the default language name for the country, only to be us
 ##### `flag_url`
 
 A `string` representing the filename of the country's flag, which is appended to the path `front/public/static/img/flags/` (in the repository).
+
+### Server Error `500` Error
+
+Other server errors can occur, such as database errors. These will be provided with the simple JSON response explaining what went wrong.
+
+```json
+{
+    "message": "A key was not found.",
+    "exception": "KeyError"
+}
+```
 
 ## <a id="languages"></a>`/languages/`
 
@@ -294,7 +305,7 @@ Returns an address for a given recipient's warehouse, specified by `recipient_id
 | **Supported Methods** | `GET`                             |
 | **Parameters**        | `recipient_id` (`uuid`)           |
 | **Querystrings**      | `password` (`string`, *optional*) |
-| **Return Codes**      | `200`, `403`, `404`               |
+| **Return Codes**      | `200`, `403`, `404`, `500`        |
 
 ### Example Output
 
@@ -352,6 +363,17 @@ This status is returned if an unrecognised recipient `uuid` identifier is suppli
 {
     "message": "The specificed recipient was not found.",
     "exception": "DoesNotExist"
+}
+```
+
+### Server Error `500` Error
+
+Other server errors can occur, such as database errors. These will be provided with the simple JSON response explaining what went wrong.
+
+```json
+{
+    "message": "A key was not found.",
+    "exception": "KeyError"
 }
 ```
 
@@ -559,7 +581,7 @@ This example provides a single link for a given item (denoted by the `recipient_
 
 A `uuid` representing the unique identifier for the recipient. Mirrored from the request's parameters.
 
-### `row_number`
+#### `row_number`
 
 An `integer` representing the row number of the selected item in the recipient's source spreadsheet.
 
@@ -602,8 +624,6 @@ A `boolean` that denotes whether the item is marked in stock (`true`) or not.
 
 An `array` of `country` objects. Each `country` listed in this array denotes that the shop hosting the link shops the given item to the country in question. [Refer to earlier documentation on the `country` object for the properties provided](#country-object).
 
-
-
 ### Unknown Recipient `404` Error
 
 This status is returned if an unrecognised recipient `uuid` identifier is supplied, or if the identifier is valid but the recipient is inactive. The following body will be returned along with the `404` code.
@@ -640,19 +660,152 @@ The `message` property will provide an English representation of the specified e
 
 Provides the ability to save a complete request to the server.
 
-| **Property**          | **Value**           |
-|-----------------------|---------------------|
-| **Supported Methods** | `POST`              |
-| **Parameters**        | N/A                 |
-| **Querystrings**      | N/A                 |
-| **Return Codes**      | `200`, `400`, `500` |
+| **Property**          | **Value**                  |
+|-----------------------|----------------------------|
+| **Supported Methods** | `POST`                     |
+| **Parameters**        | N/A                        |
+| **Querystrings**      | N/A                        |
+| **Return Codes**      | `201`, `400`, `404`, `500` |
 
-**Work in progress**
+In this example, we provide both request and response examples.
 
-## Example Request Body
+## Request Body
 
 The following complete example is a valid request. This is submitted as the body of the `POST` request.
 
 ```json
-...
+{
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36",
+    "recipient_id": "04a01001-3ae8-4669-a858-27097e8dae2a",
+    "selected": [
+        {
+            "store_domain": "shop.pl",
+            "screenshots": [
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+            ],
+            "selected_items": [
+                {
+                    "url": "https://www.a-alvarez.com/caza/monoculares_termicos/100038699/monocular-termico-pulsar-helion-2-xq50f",
+                    "name": "Name of Item",
+                    "quantity": 2,
+                    "row_number": 0
+                }
+            ]
+        }
+    ]
+}
+```
+
+## Request Body Breakdown
+
+Below are descriptions for each of the properties of the JSON object that must be sent to the server when calling `/save/`. **Note that all properties are required.**
+
+### `user_agent`
+
+A `string` object that allows the inclusion of the user's web browser user agent string.
+
+### `recipient_id`
+
+A `uuid` that identifies the recipient for which the request is being saved for.
+
+### `selected`
+
+An `array` of `selection` objects.
+
+### `selection` Object
+
+A `selection` object represents the summary of a transaction that takes place within a particular web-based store. Think of this as the *receipt* that you will receive. Each `selection` object consists of a number of properties.
+
+#### `store_domain`
+
+A `string` representing the domain from which the item was purchased from. For example, if the item was purchased from `https://www.amazon.de/`, the `store_domain` will be `amazon.de`.
+
+> A complete URL can be provided; in this scenario, the server is able to process the URL and extract the domain and TLD.
+
+#### `screenshots`
+
+An `array` of `string`s, with each string yielding a base64 representation of a screenshot (`.png`, `.jpg`, etc.). These screenshots should be pages confirming orders from users on the respective website.
+
+#### `selected_items`
+
+An `array` of `selectedItem` objects. This array provides data on what item have been selected by the user, from the store in question. Each `selectedItem` possesses a number of additional properties.
+
+##### `url`
+
+This `string` represents the full URL of the item on its online shop. This **must** match a known URL already present in the database. If not, a `404` error will result.
+
+##### `name`
+
+A `string` denoting the name of the item, **in English (default)**.
+
+##### `quantity`
+
+An `integer` representing the quantity of the item selected by the user. Must be greater than zero.
+
+##### `row_number`
+
+A further `integer`, this time representing the row number from the spreadsheet associated with the recipient, which allows us to map the selected URL to an item.
+
+## Example Output
+
+If successful, the server will respond with a `201` status code, and a body with output similar to the example below.
+
+```json
+{
+    "recipient_id":"04a01001-3ae8-4669-a858-27097e8dae2a",
+    "user_request_id":"4368c03f-db5f-4e41-9ee3-28ca08542c18"
+}
+```
+
+### Standard `201` Response Breakdown
+
+### `recipient_id`
+
+Denotes the `uuid` for the recipient who has requested the items in the first place.
+
+### `user_request_id`
+
+Denotes the `uuid` of the new user request object that was created when everything sent to the server was saved. This can be displayed to the user (if you want) to let them take a note of the identifier, if they wish.
+
+### Bad Request `400` Error
+
+A `400` error code is returned if the JSON body is malformed, or missing information. The server will respond with a small JSON response, with the `message` property providing details on what is causing the problem.
+
+```json
+{
+    "message": "Expecting value: line 17 column 17 (char 769)",
+    "exception": "ImproperlyFormattedBodyError"
+}
+```
+
+Exceptions possible with a `400` error code include the following.
+
+* `ImproperlyFormattedBodyError` - the JSON body was malformed.
+* `ValidationFailureError` - the JSON body failed validation checks.
+
+### Unknown Details `404` Error
+
+If an unknown recipient `uuid` or link/URL are provided, a `404` error will be returned. Like above, a small JSON response will be provided with details.
+
+```json
+{
+    "message": "A link was not recognised.",
+    "exception": "DoesNotExist"
+}
+```
+
+Exceptions possible with a `404` include the following.
+
+* `DoesNotExist` - an unknown recipient `uuid` was supplied.
+* `DoesNotExist` - an unknown link/URL was supplied.
+
+### Server Error `500` Error
+
+Other server errors can occur, such as database errors. These will also be provided with the simple JSON response explaining what went wrong.
+
+```json
+{
+    "message": "A key was not found.",
+    "exception": "KeyError"
+}
 ```
