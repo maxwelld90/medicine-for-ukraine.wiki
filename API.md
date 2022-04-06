@@ -43,9 +43,9 @@ This example provides a single country in the `countries` array.
                 "pl": "Polska",
                 "de": "Polski",
                 "es": "Polska",
-                "ua": null
+                "ua": null,
+                "default": "Poland",
             },
-            "default": "Poland",
             "flag_url": "pl.svg"
         }
     ]
@@ -76,9 +76,7 @@ A further `object` representing the native names for the country in the respecti
 
 > Note that translations may be unavailable; if this is the case, the value will be represented with `null`. In the example above, the Ukrainian translation of Poland is not defined.
 
-##### `default`
-
-A `string` representing the default language name for the country, only to be used as a fallback if a native translation is unavailable. This is guaranteed to be available.
+> A `default` translation is also available within the `names` object. This should only be used as a fallback, if a native translation is unavailable. This `default` option is guaranteed to be available.
 
 ##### `flag_url`
 
@@ -227,9 +225,9 @@ Returns all currently active recipients setup on the platform.
                     "pl": "Polska",
                     "de": "Polski",
                     "es": "Polska",
-                    "ua": null
+                    "ua": null,
+                    "default": "Poland"
                 },
-                "default": "Poland",
                 "flag_url": "pl.svg"
             }
         }
@@ -287,7 +285,7 @@ An `array` of `contactDetail` objects. These provide a means for listing one or 
 
 ##### `warehouse_country`
 
-A country `object`, which represents the country in which the recipient's warehouse is located. See the [country](#country-object) for details on the properties provided here.
+A country `object`, which represents the country in which the recipient's warehouse is located. See the [country object reference](#country-object) for details on the properties provided here.
 
 ## <a id="recipient-address"></a>`/recipients/address/<uuid:recipient_id>/`
 
@@ -320,9 +318,9 @@ Returns an address for a given recipient's warehouse, specified by `recipient_id
                 "pl": "Polska",
                 "de": "Polski",
                 "es": "Polska",
-                "ua": null
+                "ua": null,
+                "default": "Poland"
             },
-            "default": "Poland",
             "flag_url": "pl.svg"
         },
         "address": "Pl. Daszyńskiego Ignacego 138\r\nOpole\r\n45-059\r\nPoland"
@@ -561,9 +559,9 @@ This example provides a single link for a given item (denoted by the `recipient_
                         "pl": "Polska",
                         "de": "Polski",
                         "es": "Polska",
-                        "ua": null
+                        "ua": null,
+                        "default": "Poland"
                     },
-                    "default": "Poland",
                     "flag_url": "pl.svg"
                 }
             ]
